@@ -3,6 +3,7 @@
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
   "postCreateCommand": "cd dialogue-summariser-github && pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt && curl -L -o /tmp/model.zip https://github.com/jaya2501/dialogue-summariser/releases/download/v1.0/dialogue_summariser_model.zip && unzip -o /tmp/model.zip -d . && rm /tmp/model.zip",
+  "postAttachCommand": "cd dialogue-summariser-github && (curl -s -o /dev/null http://127.0.0.1:5000/health && echo 'App already running on port 5000' || python app.py)",
   "forwardPorts": [5000],
   "portsAttributes": { "5000": { "label": "Dialogue Summariser", "onAutoForward": "openBrowser" } },
   "customizations": { "vscode": { "extensions": ["ms-python.python"] } }

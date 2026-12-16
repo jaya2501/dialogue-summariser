@@ -10,20 +10,21 @@ All code is in [`dialogue-summariser-github/`](dialogue-summariser-github). The 
 (`dialogue_summariser_model.zip`, 493 MB) is too large for the repository. It is attached to release
 [v1.0](https://github.com/jaya2501/dialogue-summariser/releases/tag/v1.0).
 
-## Run it in GitHub Codespaces (no install)
+## Run it in GitHub Codespaces (no install, starts automatically)
 
 1. Click **Open in GitHub Codespaces** above, then **Create codespace**.
-2. Wait for setup to finish (about 5 minutes). It installs the requirements and downloads and unpacks the model from release v1.0.
-3. In the terminal, run:
+2. Wait about 5 minutes the first time. The codespace installs the requirements, downloads the model from release v1.0, then **starts the app by itself**.
+3. When the app is ready, Codespaces opens it in a new browser tab (port 5000). If the tab does not open, go to the **Ports** panel and click the globe icon next to port 5000.
+
+To run the evidence and tests as well, open a new terminal and run:
 
 ```bash
 cd dialogue-summariser-github
 python scripts/evidence.py     # parity, unseen inputs, invalid inputs, CPU timing -> evidence/evidence.md
 pytest -q                      # 12 tests
-python app.py                  # then open the forwarded port 5000 when Codespaces offers it
 ```
 
-Stop the app with Ctrl+C. Stop the codespace from github.com/codespaces when you are done, to save your free hours.
+The app keeps running in the first terminal; stop it with Ctrl+C. Stop the codespace from github.com/codespaces when you are done, to save your free hours.
 
 ## Run it on your own computer
 
