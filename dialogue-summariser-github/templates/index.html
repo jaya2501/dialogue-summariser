@@ -3,76 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Dialogue Summariser</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<main>
-  <header>
-    <h1>Dialogue Summariser</h1>
-    <p class="sub">BART-base fine-tuned on DialogSum · runs locally on CPU</p>
-  </header>
-
-  {% if error %}
-  <div class="error" role="alert"><strong>Can't summarise this input.</strong> {{ error }}</div>
-  {% endif %}
-
-  {% if result %}
-  <section class="result" aria-live="polite">
-    <h2>Summary</h2>
-    <p class="summary">{{ result.summary }}</p>
-    <div class="meter-row">
-      <div class="meter" aria-hidden="true"><span style="width: {{ (result.confidence * 100)|round(1) }}%"></span></div>
-      <div class="conf"><strong>Confidence {{ '%.3f'|format(result.confidence) }}</strong> · {{ result.band }}</div>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">DS</div>
+    <div>
+      <h1>Dialogue Summariser</h1>
+      <p class="sub">BART-base fine-tuned on DialogSum · CPU inference</p>
     </div>
-    <dl class="facts">
-      <div><dt>Lowest token probability</dt><dd>{{ '%.3f'|format(result.min_token_prob) }}</dd></div>
-      <div><dt>Summary tokens</dt><dd>{{ result.n_tokens }}</dd></div>
-      <div><dt>Input tokens</dt><dd>{{ result.input_tokens }}{% if result.truncated %} (cut to 512){% endif %}</dd></div>
-      <div><dt>Time on CPU</dt><dd>{{ '%.2f'|format(result.seconds) }} s</dd></div>
-    </dl>
-    {% if result.truncated %}
-    <p class="warn">The conversation was longer than the model's 512-token input, so only the start was summarised.</p>
-    {% endif %}
-    {% if result.unsupported %}
-    <p class="warn">Check these words: <strong>{{ result.unsupported|join(', ') }}</strong> appear in the summary but not in the conversation.</p>
-    {% endif %}
-    {% if result.speakers %}
-    <p class="note">Speakers mapped for the model: {% for t, n in result.speakers.items() %}{{ n }} → {{ t }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
-    {% endif %}
-    <aside class="purpose"><h3>What this system is for</h3><p>{{ purpose }}</p></aside>
+  </div>
+  <div class="status" id="status" aria-live="polite">
+    <span class="dot" id="status-dot"></span>
+    <span id="status-text">Model online</span>
+    <span class="status-meta" id="status-meta">{{ run }}</span>
+  </div>
+</header>
+
+<main class="grid">
+  <!-- ============ INPUT ============ -->
+  <section class="card" id="input-card">
+    <div class="card-head">
+      <h2>Conversation</h2>
+      <span class="kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to summarise</span>
+    </div>
+    <form method="post" action="{{ url_for('summarise') }}" enctype="multipart/form-data" id="form">
+      <p class="hint">One turn per line as <code>Name: what they said</code>, or DialogSum format with <code>#Person1#:</code> tags.</p>
+      <textarea id="dialogue" name="dialogue" rows="13" spellcheck="false" placeholder="Maya: Are you still coming on Saturday?&#10;Tom: I can't, my shift got moved...">{{ dialogue or '' }}</textarea>
+      <div class="live-stats" aria-live="polite">
+        <span><b id="st-words">0</b> words</span>
+        <span><b id="st-turns">0</b> turns</span>
+        <span><b id="st-speakers">0</b> speakers</span>
+        <span class="tok"><b id="st-tokens">0</b> / 512 tokens (est.)
+          <span class="tokbar"><span id="st-tokbar"></span></span></span>
+      </div>
+      <div class="row">
+        <label class="file">Upload .txt <input type="file" name="file" id="file" accept=".txt,text/plain"></label>
+        <div class="btns">
+          <button type="button" class="ghost" id="clear">Clear</button>
+          <button type="submit" class="primary" id="go">Summarise</button>
+        </div>
+      </div>
+      {% if examples %}
+      <div class="examples">Unseen examples:
+        {% for name, text in examples.items() %}
+        <button type="button" class="chip" data-text="{{ text }}">{{ name }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </form>
   </section>
-  {% endif %}
 
-  <form method="post" action="{{ url_for('summarise') }}" enctype="multipart/form-data">
-    <label for="dialogue">Conversation</label>
-    <p class="hint">One turn per line, as <code>Name: what they said</code>, or DialogSum format with <code>#Person1#:</code> tags.</p>
-    <textarea id="dialogue" name="dialogue" rows="12" placeholder="Maya: Are you still coming on Saturday?&#10;Tom: I can't, my shift got moved...">{{ dialogue or '' }}</textarea>
-    <div class="row">
-      <label class="file">or upload a .txt file <input type="file" name="file" accept=".txt,text/plain"></label>
-      <button type="submit">Summarise</button>
+  <!-- ============ RESULT ============ -->
+  <section class="card" id="result-card" aria-live="polite">
+    <div class="card-head">
+      <h2>Prediction</h2>
+      <span class="state" id="state">{% if result %}done{% elif error %}error{% else %}idle{% endif %}</span>
     </div>
-    {% if examples %}
-    <div class="examples">Try an example:
-      {% for name, text in examples.items() %}
-      <button type="button" class="chip" data-text="{{ text }}">{{ name }}</button>
+
+    <div id="error-slot">{% if error %}<div class="error" role="alert"><strong>Can't summarise this input.</strong> {{ error }}</div>{% endif %}</div>
+
+    <div id="idle" class="idle" {% if result or error %}hidden{% endif %}>
+      <p>Paste a conversation, pick an example, or run the dataset simulation below.</p>
+    </div>
+
+    <div id="running" class="running" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <div><b>Generating summary</b><br><span class="muted">beam search (4 beams) on CPU · <span id="elapsed">0.0</span> s</span></div>
+    </div>
+
+    <div id="result" {% if not result %}hidden{% endif %}>
+      <p class="summary" id="r-summary">{% if result %}{{ result.summary }}{% endif %}</p>
+
+      <div class="conf">
+        <div class="conf-top">
+          <span class="conf-label">Confidence</span>
+          <span class="conf-value" id="r-conf">{% if result %}{{ '%.3f'|format(result.confidence) }}{% endif %}</span>
+          <span class="ci" id="r-ci">{% if result %}95% CI {{ '%.3f'|format(result.ci_low) }} – {{ '%.3f'|format(result.ci_high) }}{% endif %}</span>
+        </div>
+        <div class="gauge" aria-hidden="true">
+          <span class="gauge-ci" id="g-ci" {% if result %}style="left:{{ (result.ci_low*100)|round(1) }}%;width:{{ ((result.ci_high-result.ci_low)*100)|round(1) }}%"{% endif %}></span>
+          <span class="gauge-pt" id="g-pt" {% if result %}style="left:{{ (result.confidence*100)|round(1) }}%"{% endif %}></span>
+          <span class="gauge-q" style="left:{{ (pct.p25*100) if pct else 64 }}%"></span>
+          <span class="gauge-q" style="left:{{ (pct.p75*100) if pct else 76.7 }}%"></span>
+        </div>
+        <div class="gauge-scale"><span>0</span><span>0.5</span><span>1</span></div>
+        <p class="band" id="r-band">{% if result %}{{ result.band }}{% endif %}</p>
+      </div>
+
+      <dl class="facts">
+        <div><dt>Lowest token prob.</dt><dd id="r-min">{% if result %}{{ '%.3f'|format(result.min_token_prob) }}{% endif %}</dd></div>
+        <div><dt>Summary tokens</dt><dd id="r-ntok">{% if result %}{{ result.n_tokens }}{% endif %}</dd></div>
+        <div><dt>Input tokens</dt><dd id="r-intok">{% if result %}{{ result.input_tokens }}{% endif %}</dd></div>
+        <div><dt>Time on CPU</dt><dd id="r-time">{% if result %}{{ '%.2f'|format(result.seconds) }} s{% endif %}</dd></div>
+      </dl>
+      <div id="r-warn">
+        {% if result and result.truncated %}<p class="warn">Only the first 512 tokens were summarised.</p>{% endif %}
+        {% if result and result.unsupported %}<p class="warn">Check: <b>{{ result.unsupported|join(', ') }}</b> appear in the summary but not in the conversation.</p>{% endif %}
+      </div>
+      <p class="note" id="r-speakers">{% if result and result.speakers %}Speakers mapped: {% for t, n in result.speakers.items() %}{{ n }} → {{ t }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+    </div>
+
+    <aside class="purpose"><h3>What this system is for</h3><p>{{ purpose }}</p>
+      <p class="ci-note">The 95% confidence interval comes from bootstrap resampling of the summary's token probabilities. It shows how stable the confidence is, not whether the summary is correct.</p></aside>
+
+    <div class="history">
+      <h3>Recent predictions</h3>
+      <ol id="history"><li class="muted">None yet in this session.</li></ol>
+    </div>
+  </section>
+
+  <!-- ============ SIMULATION ============ -->
+  <section class="card wide" id="sim">
+    <div class="card-head">
+      <div>
+        <h2>Dataset simulation</h2>
+        <p class="hint">{{ samples|length }} DialogSum <b>validation</b> samples (the test set is not used) · each prediction is compared with the human reference summary.
+          Data: DialogSum, CC BY-NC-SA 4.0.</p>
+      </div>
+      <div class="btns">
+        <button type="button" class="ghost" id="sim-stop" disabled>Stop</button>
+        <button type="button" class="primary" id="sim-run">Run simulation</button>
+      </div>
+    </div>
+    <div class="progress"><span id="sim-bar"></span></div>
+    <div class="tiles">
+      <div class="tile"><span>Completed</span><b id="t-done">0 / {{ samples|length }}</b></div>
+      <div class="tile"><span>Mean ROUGE-L</span><b id="t-rouge">–</b></div>
+      <div class="tile"><span>Mean confidence</span><b id="t-conf">–</b></div>
+      <div class="tile"><span>Mean time / sample</span><b id="t-time">–</b></div>
+    </div>
+    <div class="table-wrap">
+    <table class="simtable">
+      <colgroup><col class="c-id"><col class="c-topic"><col class="c-pred"><col class="c-ref"><col class="c-cf"><col class="c-rl"><col class="c-tm"><col class="c-ld"></colgroup>
+      <thead><tr><th>#</th><th>Topic</th><th>Model summary</th><th>Reference summary</th><th>Confidence (95% CI)</th><th>ROUGE-L</th><th>Time</th><th></th></tr></thead>
+      <tbody>
+      {% for s in samples %}
+      <tr id="row-{{ loop.index0 }}" class="queued">
+        <td class="mono">{{ s.id }}</td>
+        <td>{{ s.topic }}</td>
+        <td class="pred"><span class="muted">queued</span></td>
+        <td class="ref">{{ s.reference }}</td>
+        <td class="mono c-conf">–</td>
+        <td class="mono c-rouge">–</td>
+        <td class="mono c-time">–</td>
+        <td><button type="button" class="link load" data-i="{{ loop.index0 }}">Load</button></td>
+      </tr>
       {% endfor %}
+      </tbody>
+    </table>
     </div>
-    {% endif %}
-  </form>
-
-  {% if not result %}
-  <aside class="purpose"><h3>What this system is for</h3><p>{{ purpose }}</p></aside>
-  {% endif %}
+  </section>
 </main>
-<script>
-document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
-  document.getElementById('dialogue').value = b.dataset.text;
-}));
-document.querySelector('form').addEventListener('submit', e => {
-  const btn = e.target.querySelector('button[type=submit]');
-  btn.disabled = true; btn.textContent = 'Summarising…';
-});
-</script>
+
+<footer class="foot">Runs locally · no data leaves this machine · <a href="https://github.com/jaya2501/dialogue-summariser">GitHub</a></footer>
+
+<script id="samples-data" type="application/json">{{ samples|tojson }}</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

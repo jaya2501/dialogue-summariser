@@ -11,6 +11,7 @@ import time
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
 
+import numpy as np
 import torch
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
@@ -44,6 +45,8 @@ def clean_text(s: str) -> str:
 class Prediction:
     summary: str
     confidence: float          # geometric-mean token probability, 0..1
+    ci_low: float              # 95% bootstrap interval for the confidence (resampling summary tokens)
+    ci_high: float
     min_token_prob: float
     seq_logprob: float
     n_tokens: int
@@ -153,8 +156,9 @@ class Summariser:
         for tag, name in speakers.items():
             shown = shown.replace(tag, name)
         conf = float(token_lp.mean().exp())
+        ci_low, ci_high = bootstrap_ci(token_lp.cpu().numpy())
         return Prediction(
-            summary=shown, model_summary=raw, confidence=conf,
+            summary=shown, model_summary=raw, confidence=conf, ci_low=ci_low, ci_high=ci_high,
             min_token_prob=float(token_lp.exp().min()), seq_logprob=float(token_lp.sum()),
             n_tokens=int(token_lp.numel()), band=self._band(conf), seconds=secs,
             input_tokens=n_in, truncated=n_in > self.max_in, speakers=speakers,
@@ -168,3 +172,38 @@ def unsupported(summary: str, dialogue: str) -> list[str]:
     toks = re.findall(r"\b(?:\d+|[A-Z][a-z]+)\b", s)
     out = [t for t in toks if t.lower() not in STOP and t.lower() not in src]
     return list(dict.fromkeys(out))
+
+
+def bootstrap_ci(token_logprobs, n_boot: int = 2000, level: float = 0.95, seed: int = 0):
+    """95% bootstrap interval for the geometric-mean token probability.
+
+    Resamples the summary's token log-probabilities with replacement. It describes how stable the
+    average is across tokens; it is not an interval for whether the summary is correct.
+    """
+    lp = np.asarray(token_logprobs, dtype=np.float64)
+    if lp.size < 2:
+        v = float(np.exp(lp.mean())) if lp.size else 0.0
+        return v, v
+    rng = np.random.default_rng(seed)
+    means = lp[rng.integers(0, lp.size, size=(n_boot, lp.size))].mean(axis=1)
+    lo, hi = np.percentile(np.exp(means), [(1 - level) / 2 * 100, (1 + level) / 2 * 100])
+    return float(lo), float(hi)
+
+
+def rouge_l(prediction: str, reference: str) -> float:
+    """ROUGE-L F1 (longest common subsequence of lower-cased words, no stemming), 0..100."""
+    tok = lambda t: re.findall(r"[a-z0-9#]+", t.lower())
+    a, b = tok(prediction), tok(reference)
+    if not a or not b:
+        return 0.0
+    prev = [0] * (len(b) + 1)
+    for x in a:
+        cur = [0]
+        for j, y in enumerate(b):
+            cur.append(prev[j] + 1 if x == y else max(prev[j + 1], cur[j]))
+        prev = cur
+    lcs = prev[-1]
+    if lcs == 0:
+        return 0.0
+    p, r = lcs / len(a), lcs / len(b)
+    return round(200 * p * r / (p + r), 2)

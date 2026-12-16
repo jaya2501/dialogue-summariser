@@ -74,3 +74,12 @@ def test_api(client):
     text = (ROOT / "examples/unseen/3_headphones_return.txt").read_text()
     j = client.post("/api/summarise", json={"dialogue": text}).get_json()
     assert 0 < j["confidence"] <= 1 and j["summary"]
+
+
+def test_confidence_interval_and_samples(client):
+    text = (ROOT / "examples/unseen/2_flatmates_dishes.txt").read_text()
+    j = client.post("/api/summarise", json={"dialogue": text, "reference": "Sam and Jordan agree a rota."}).get_json()
+    assert 0 <= j["ci_low"] <= j["confidence"] <= j["ci_high"] <= 1
+    assert 0 <= j["rouge_l"] <= 100
+    samples = client.get("/api/samples").get_json()
+    assert len(samples) == 10 and all(s["id"].startswith("dev_") for s in samples)

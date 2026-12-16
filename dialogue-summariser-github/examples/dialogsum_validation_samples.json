@@ -1,0 +1,62 @@
+[
+ {
+  "id": "dev_0",
+  "topic": "see a doctor",
+  "dialogue": "#Person1#: Hello, how are you doing today?\n#Person2#: I ' Ve been having trouble breathing lately.\n#Person1#: Have you had any type of cold lately?\n#Person2#: No, I haven ' t had a cold. I just have a heavy feeling in my chest when I try to breathe.\n#Person1#: Do you have any allergies that you know of?\n#Person2#: No, I don ' t have any allergies that I know of.\n#Person1#: Does this happen all the time or mostly when you are active?\n#Person2#: It happens a lot when I work out.\n#Person1#: I am going to send you to a pulmonary specialist who can run tests on you for asthma.\n#Person2#: Thank you for your help, doctor.",
+  "reference": "#Person2# has trouble breathing. The doctor asks #Person2# about it and will send #Person2# to a pulmonary specialist."
+ },
+ {
+  "id": "dev_1",
+  "topic": "do exercise",
+  "dialogue": "#Person1#: Hey Jimmy. Let's go workout later today.\n#Person2#: Sure. What time do you want to go?\n#Person1#: How about at 3:30?\n#Person2#: That sounds good. Today we work on Legs and forearm.\n#Person1#: Hey. I just played basketball earlier, so my legs are a little sore. Let's work out on arms and stomach today.\n#Person2#: I'm on a weekly schedule. You're messing everything up.\n#Person1#: C'mon. We're only switching two days. You can do legs on Friday.\n#Person2#: Aright. I'll meet you at the gym at 3:30 then.",
+  "reference": "#Person1# invites Jimmy to go workout and persuades him into working out on arms and stomach."
+ },
+ {
+  "id": "dev_2",
+  "topic": "healthy foods",
+  "dialogue": "#Person1#: I need to stop eating such unhealthy foods.\n#Person2#: I know what you mean. I've started eating better myself.\n#Person1#: What foods do you eat now?\n#Person2#: I tend to stick to fruits, vegetables, and chicken.\n#Person1#: Those are the only things you eat?\n#Person2#: That's basically what I eat.\n#Person1#: Why aren't you eating anything else?\n#Person2#: Well, fruits and vegetables are very healthy.\n#Person1#: And the chicken?\n#Person2#: It's really healthy to eat when you bake it.\n#Person1#: I guess that does sound a lot healthier.",
+  "reference": "#Person1# plans to stop eating unhealthy foods, and #Person2# shares #Person2#'s healthy recipe with #Person1#."
+ },
+ {
+  "id": "dev_210",
+  "topic": "worry about friends",
+  "dialogue": "#Person1#: Has Alan shown up yet?\n#Person2#: Nope. I guess something might have come up.\n#Person1#: I wonder what happened.\n#Person2#: I don't know. I hope it's nothing serious.\n#Person1#: Last week his sister was admitted to the hospital.\n#Person2#: Oh? What happened?\n#Person1#: His sister had a car accident last week.\n#Person2#: Is she fine now?\n#Person1#: She is still in a coma.\n#Person2#: Oh, poor Alan! His sister is the only one he has left since his parents died last year.",
+  "reference": "Alan's sister had a car accident last week. #Person1# and #Person2# are worried about Alan."
+ },
+ {
+  "id": "dev_134",
+  "topic": "rent a car",
+  "dialogue": "#Person1#: Good morning. May I help yon?\n#Person2#: I'd like to rent a car, please.\n#Person1#: Okay. Full-size, mid-size, or compact, madam?\n#Person2#: Compact is OK. What's the rate?\n#Person1#: 78 dollars a day.\n#Person2#: And I'd like to have insurance just in case.\n#Person1#: If you want full coverage insurance, it will be 8 dollars per day.\n#Person2#: All right, I'll take that, too.\n#Person1#: Here is our brochure, madam. Er... compact... OK. Please choose a model in this section.\n#Person2#: How about this one?\n#Person1#: All right. How many days would you like to use it?\n#Person2#: Just one day.\n#Person1#: May I see your driver's license, please?\n#Person2#: Is an international driving license fine?\n#Person1#: Yes, it is. Thank you. Please fill in this form.",
+  "reference": "#Person2# rents a compact car with full coverage insurance. #Person1# asks #Person2# to show the driver's license."
+ },
+ {
+  "id": "dev_291",
+  "topic": "burning heat",
+  "dialogue": "#Person1#: Oh, man. Nobody can stand this kind of burning heat.\n#Person2#: Tell me about it. You can't even stay in the sun for 5 minutes.\n#Person1#: You'll be dried up like a dried plant.\n#Person2#: I like your humor, Mark. Anyway I guess this afternoon, there is nothing we can do but stay home.\n#Person1#: I guess so. I don't want to be taken to the hospital.\n#Person2#: You want my advice? Drink a lot of liquids and avoid the worst heat.\n#Person1#: Yeah, you're right. Go to drink a lot of fluids. Do you have any beer?\n#Person2#: Yes, do you want Coors Light or Corona?\n#Person1#: Corona, please.",
+  "reference": "Mark complains about the burning heat. #Person2# suggests drinking lots of liquids, so they will drink beer."
+ },
+ {
+  "id": "dev_73",
+  "topic": "deal with shutdown",
+  "dialogue": "#Person1#: There have been too many unplanned shutdowns over the past few months. We'll have to make a few changes to the way we operate. We need to reduce our downtime.\n#Person2#: I agree, but the maintenance team is fully stretched dealing with problems. We don't have time to carry out any preventive maintenance.\n#Person1#: We need to establish routine maintenance procedures. It costs us too much in lost production if we wait until something breaks down before we fix it.",
+  "reference": "#Person1# proposes to build maintenance procedures to reduce lost production during downtime."
+ },
+ {
+  "id": "dev_16",
+  "topic": "lose promotion",
+  "dialogue": "#Person1#: I'm afraid it's bad news for you. You haven't got the position.\n#Person2#: Oh, no! I can't have failed. Are you sure?\n#Person1#: I'm afraid so. I'm terribly sorry.\n#Person2#: It sucks. But Arden told me he's satisfied with my qualifications and experience.\n#Person1#: He's the only one of the several to decide this.\n#Person2#: How am I going to face the fellows in our office? They thought I would be promoted. They must be waiting for my good news.\n#Person1#: I don't think the thing can be that serious. You should face the result. Besides, I don't think the position is the best for you.\n#Person2#: But I lost the chance.\n#Person1#: Keep working hard, and then you will get another chance of promotion someday.",
+  "reference": "#Person1# tells #Person2# #Person2# hasn't got the position. #Person2# feels disappointed and #Person1# encourages #Person2# to keep working hard."
+ },
+ {
+  "id": "dev_283",
+  "topic": "social casual talk",
+  "dialogue": "#Person1#: Excuse me. Is this seat taken?\n#Person2#: No. it's not taken.\n#Person1#: Oh. thank you.\n#Person2#: Oh. let me help you with this.\n#Person1#: Oh. thank you.\n#Person2#: Do you want to sit by the window?\n#Person1#: No. no. no. I like the aisle seat better. You can sit by the window.\n#Person2#: My name is Mike Gerard Hogan. Pleased to meet you.\n#Person1#: I'm Elsa Tobin. How do you do?\n#Person2#: Do you live in New York?\n#Person1#: No. no. I'm from Florida.\n#Person2#: I am, too. But didn't you just get on?\n#Person1#: No, no. I just changed my seat. A man next to me was smoking, and smoke really bothers me.",
+  "reference": "Elsa Tobin changed her seat and comes to sit next to Mike Gerard Hogan who is sitting by the window."
+ },
+ {
+  "id": "dev_412",
+  "topic": "a ball game",
+  "dialogue": "#Person1#: Has the game started yet?\n#Person2#: Yeah, about 5 minutes ago.\n#Person1#: Who's winning?\n#Person2#: The Bulls, of course!\n#Person1#: What! That wasn't a foul! C'mon, ref!\n#Person2#: Don't worry, Shan always screws up free throws.\n#Person1#: You were right! He didn't make the shot!\n#Person2#: That was a great shot! A three pointer, yeah!\n#Person1#: Did you see that? He traveled and the ref didn't call it!\n#Person2#: This ref needs glasses. Hey ref, open your eyes! I can't believe he didn't see that!\n#Person1#: Okay. . . end of the first quarter. . . Alright, I'm gonna make a beer run.",
+  "reference": "#Person1# and #Person2# are watching a game and they are not satisfied with the referee."
+ }
+]
