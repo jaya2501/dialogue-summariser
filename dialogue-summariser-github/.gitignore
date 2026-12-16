@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+model/*
+!model/PUT_EXPORTED_MODEL_HERE.txt
+*.zip
+setup_log.txt
+evidence_log.txt
+evidence/evidence.json
