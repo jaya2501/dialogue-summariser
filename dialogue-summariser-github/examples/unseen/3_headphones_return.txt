@@ -1,0 +1,6 @@
+#Person1#: Hello, I bought these wireless headphones here last week and the left side keeps cutting out.
+#Person2#: I'm sorry to hear that. Do you have the receipt?
+#Person1#: Yes, it's on my phone. Here.
+#Person2#: Thank you. Since it's within thirty days, you can have a replacement pair or a full refund.
+#Person1#: I'd rather have a refund. I think I'll try a different brand.
+#Person2#: No problem. The money will go back on your card within three to five working days.

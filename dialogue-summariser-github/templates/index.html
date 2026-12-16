@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialogue Summariser</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Dialogue Summariser</h1>
+    <p class="sub">BART-base fine-tuned on DialogSum · runs locally on CPU</p>
+  </header>
+
+  {% if error %}
+  <div class="error" role="alert"><strong>Can't summarise this input.</strong> {{ error }}</div>
+  {% endif %}
+
+  {% if result %}
+  <section class="result" aria-live="polite">
+    <h2>Summary</h2>
+    <p class="summary">{{ result.summary }}</p>
+    <div class="meter-row">
+      <div class="meter" aria-hidden="true"><span style="width: {{ (result.confidence * 100)|round(1) }}%"></span></div>
+      <div class="conf"><strong>Confidence {{ '%.3f'|format(result.confidence) }}</strong> · {{ result.band }}</div>
+    </div>
+    <dl class="facts">
+      <div><dt>Lowest token probability</dt><dd>{{ '%.3f'|format(result.min_token_prob) }}</dd></div>
+      <div><dt>Summary tokens</dt><dd>{{ result.n_tokens }}</dd></div>
+      <div><dt>Input tokens</dt><dd>{{ result.input_tokens }}{% if result.truncated %} (cut to 512){% endif %}</dd></div>
+      <div><dt>Time on CPU</dt><dd>{{ '%.2f'|format(result.seconds) }} s</dd></div>
+    </dl>
+    {% if result.truncated %}
+    <p class="warn">The conversation was longer than the model's 512-token input, so only the start was summarised.</p>
+    {% endif %}
+    {% if result.unsupported %}
+    <p class="warn">Check these words: <strong>{{ result.unsupported|join(', ') }}</strong> appear in the summary but not in the conversation.</p>
+    {% endif %}
+    {% if result.speakers %}
+    <p class="note">Speakers mapped for the model: {% for t, n in result.speakers.items() %}{{ n }} → {{ t }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    {% endif %}
+    <aside class="purpose"><h3>What this system is for</h3><p>{{ purpose }}</p></aside>
+  </section>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('summarise') }}" enctype="multipart/form-data">
+    <label for="dialogue">Conversation</label>
+    <p class="hint">One turn per line, as <code>Name: what they said</code>, or DialogSum format with <code>#Person1#:</code> tags.</p>
+    <textarea id="dialogue" name="dialogue" rows="12" placeholder="Maya: Are you still coming on Saturday?&#10;Tom: I can't, my shift got moved...">{{ dialogue or '' }}</textarea>
+    <div class="row">
+      <label class="file">or upload a .txt file <input type="file" name="file" accept=".txt,text/plain"></label>
+      <button type="submit">Summarise</button>
+    </div>
+    {% if examples %}
+    <div class="examples">Try an example:
+      {% for name, text in examples.items() %}
+      <button type="button" class="chip" data-text="{{ text }}">{{ name }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </form>
+
+  {% if not result %}
+  <aside class="purpose"><h3>What this system is for</h3><p>{{ purpose }}</p></aside>
+  {% endif %}
+</main>
+<script>
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  document.getElementById('dialogue').value = b.dataset.text;
+}));
+document.querySelector('form').addEventListener('submit', e => {
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true; btn.textContent = 'Summarising…';
+});
+</script>
+</body>
+</html>

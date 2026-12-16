@@ -1,0 +1,1 @@
+Put the model here: run_windows.bat unpacks dialogue_summariser_model.zip (from this repository's Releases page) into this folder.

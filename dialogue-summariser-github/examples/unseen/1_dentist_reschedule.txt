@@ -1,0 +1,6 @@
+Receptionist: Good morning, Riverside Dental, how can I help?
+Priya: Hi, I have a check-up booked for Thursday at ten, but I've been asked to work that morning. Could I move it?
+Receptionist: Let me look. I can offer Friday at four, or next Tuesday at nine.
+Priya: Friday at four is perfect, thanks.
+Receptionist: Done. You'll get a text reminder the day before. Please arrive ten minutes early because we need you to update your medical form.
+Priya: Will do. Thanks for your help.

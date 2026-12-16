@@ -1,0 +1,7 @@
+Student: Dr Okafor, do you have a minute? I wanted to ask about the deadline for my literature review.
+Supervisor: Of course. What's going on?
+Student: My laptop died last week and I lost about two chapters of notes. I've recovered some of it, but not everything.
+Supervisor: That's rotten luck. How much more time do you think you need?
+Student: Two weeks would let me rebuild the missing parts properly.
+Supervisor: I can give you ten days. Send me what you have by Friday so I can check you're on track, and please start backing up to the university drive.
+Student: Thank you, I'll send it Friday.
